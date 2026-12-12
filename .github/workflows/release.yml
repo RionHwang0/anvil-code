@@ -1,0 +1,61 @@
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    container: almalinux:8   # glibc 2.28: runs on RHEL/Rocky/Alma 8+ and Ubuntu 20.04+
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          dnf -y -q install python3.11 python3.11-pip binutils
+          python3.11 -m pip -q install -r requirements-build.txt
+          python3.11 -m PyInstaller --clean --noconfirm --distpath dist --workpath build anvil-code.spec
+          ./dist/anvil --version
+          mkdir -p out && cp dist/anvil out/anvil-linux-x86_64 && chmod 0755 out/anvil-linux-x86_64
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anvil-linux-x86_64
+          path: out/anvil-linux-x86_64
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Build
+        shell: pwsh
+        run: |
+          python -m pip install -q -r requirements-build.txt
+          python -m PyInstaller --clean --noconfirm --distpath dist --workpath build anvil-code.spec
+          .\dist\anvil.exe --version
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item dist\anvil.exe out\anvil-windows-x86_64.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: anvil-windows-x86_64
+          path: out/anvil-windows-x86_64.exe
+
+  publish:
+    needs: [linux, windows]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: out/*
+          generate_release_notes: true

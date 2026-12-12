@@ -6,16 +6,9 @@ Point it at any OpenAI-compatible endpoint (vLLM, Ollama, LM Studio, a hosted AP
 
 [한국어 README](README.ko.md) · [Full guide (Korean)](INTRODUCTION.md) · [Architecture](docs/anvil-code-architecture.md)
 
-```text
-▄▄▄██████▄   Anvil Code
-   ▀███▀     qwen-3.6-35b
-  ▄█████▄    ~/project
+![Anvil Code fixing a failing test](docs/demo.gif)
 
-> find out why the tests fail and fix it
-● Read tests/test_cli.py
-● Bash pytest -q tests/test_cli.py
-◐ Edit anvil_code/cli_args.py · waiting for approval
-```
+<sub>Recorded against a scripted model server; every tool call in the clip ran for real.</sub>
 
 ## Why Anvil Code
 
@@ -27,6 +20,9 @@ Point it at any OpenAI-compatible endpoint (vLLM, Ollama, LM Studio, a hosted AP
 - **Feels familiar.** Keyboard shortcuts, slash commands, plan mode, todo lists and sub-agents work the way users of modern coding assistants expect, and `anvil -p` runs headless for scripts and CI.
 
 ## Quick start
+
+Download a single-file executable for Linux or Windows from [Releases](https://github.com/RionHwang0/anvil-code/releases), or run from source:
+
 
 ```bash
 git clone https://github.com/RionHwang0/anvil-code
