@@ -1,0 +1,40 @@
+[project]
+name = "anvil-code"
+version = "1.0.0"
+description = "Terminal coding agent for OpenAI-compatible model servers"
+requires-python = ">=3.10"
+dependencies = [
+    "openai==3.48.0",
+    "textual==8.2.8",
+]
+
+[project.optional-dependencies]
+test = ["pytest", "pyte"]
+
+[tool.ruff]
+target-version = "py310"
+line-length = 120
+extend-exclude = [
+    "build",
+    "dist",
+    "release",
+]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F821", "F841", "B"]
+
+[tool.mypy]
+python_version = "3.10"
+warn_unused_configs = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+no_implicit_optional = true
+check_untyped_defs = true
+files = [
+    "anvil_code/atomic_io.py",
+    "anvil_code/cli_args.py",
+    "anvil_code/runtime_control.py",
+    "anvil_code/runtime_logging.py",
+    "anvil_code/runtime_settings.py",
+    "anvil_code/turn_control.py",
+]

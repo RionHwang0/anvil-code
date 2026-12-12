@@ -1,0 +1,17 @@
+.env
+.env.*
+!.env.example
+!.env.xai.example
+.env.local
+.env.xai
+__pycache__/
+*.pyc
+.venv/
+.venv-build*/
+.pytest_cache/
+.ruff_cache/
+build*/
+dist*/
+release*/
+node_modules/
+.tools/

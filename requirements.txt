@@ -1,0 +1,2 @@
+openai==3.48.0
+textual==8.2.8

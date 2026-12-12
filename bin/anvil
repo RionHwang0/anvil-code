@@ -1,0 +1,53 @@
+#!/usr/bin/env python3
+"""Launch the Anvil Code CLI."""
+from __future__ import annotations
+
+import sys
+import os
+import shutil
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Anvil Code uses color to distinguish status, tools, and approvals. Do not let
+# a parent development shell's global NO_COLOR setting disable the TUI theme.
+os.environ.pop("NO_COLOR", None)
+os.environ.setdefault("FORCE_COLOR", "1")
+
+
+def _reexec_project_python() -> None:
+    """Use the project environment when this script is launched directly."""
+    if os.environ.get("ANVIL_CODE_RUNTIME_REEXEC") == "1":
+        return
+    configured = os.environ.get("ANVIL_CODE_PYTHON")
+    if configured:
+        candidate = shutil.which(configured) if os.sep not in configured else configured
+        if not candidate or not os.access(candidate, os.X_OK):
+            raise SystemExit("ANVIL_CODE_PYTHON does not name an executable Python.")
+        if Path(candidate).absolute() != Path(sys.executable).absolute():
+            env = dict(os.environ)
+            env["ANVIL_CODE_RUNTIME_REEXEC"] = "1"
+            os.execve(candidate, [candidate, str(Path(__file__).resolve()), *sys.argv[1:]], env)
+        return
+    if sys.prefix != getattr(sys, "base_prefix", sys.prefix):
+        return
+    for relative in (".venv/bin/python", ".venv-build/bin/python"):
+        candidate = ROOT / relative
+        if not candidate.is_file() or not os.access(candidate, os.X_OK):
+            continue
+        env = dict(os.environ)
+        env["ANVIL_CODE_RUNTIME_REEXEC"] = "1"
+        os.execve(str(candidate), [str(candidate), str(Path(__file__).resolve()), *sys.argv[1:]], env)
+
+
+_reexec_project_python()
+
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from assistant import main
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

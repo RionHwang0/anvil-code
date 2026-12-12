@@ -1,0 +1,66 @@
+{
+
+  // Extra workspaces whose .anvil-code folders should be discovered.
+  "additionalWorkingDirectories": [],
+
+  "bash": {
+    // Seconds.
+    "defaultTimeout": 120
+  },
+
+  "toolOutput": {
+    // Long tool outputs are tailed in chat and saved under the system temp dir.
+    "maxChars": 30000
+  },
+
+  "compaction": {
+    // Preserve the most recent user turns verbatim after compaction.
+    "tailTurns": 2
+  },
+
+  "events": {
+    // Write session/tool/compaction lifecycle events to ~/.anvil-code/events/*.jsonl.
+    "enabled": true
+  },
+
+  "snapshots": {
+    // Save before-images for Write/Edit so /rewind can restore earlier changes.
+    "enabled": true
+  },
+
+  "permissions": {
+    // Supported actions: allow, ask, deny.
+    // Rules are evaluated in order. Use "ask" for interactive approval in a real terminal.
+    // Bash rules support shell-token prefixes such as "git status *".
+    // externalPaths applies after read/write/edit rules for paths outside workspace roots.
+    "externalPaths": "allow",
+    "bash": {
+      "*": "allow"
+    },
+    "read": {
+      ".env": "ask",
+      ".env.*": "ask",
+      "*": "allow"
+    },
+    "write": {
+      "*": "allow"
+    },
+    "edit": {
+      "*": "allow"
+    }
+  },
+
+  "task": {
+    // Maximum completion tokens for one child-agent Task call.
+    "maxTokens": 2000
+  },
+
+  "provider": {
+    // Retry transient API errors such as 429, 5xx, timeouts, and overloads.
+    "maxAttempts": 3,
+    "initialDelaySeconds": 1,
+    "maxDelaySeconds": 8,
+    // If a provider reports context overflow, compact the conversation and retry once.
+    "compactOnOverflow": true
+  }
+}

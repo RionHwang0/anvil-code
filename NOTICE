@@ -1,0 +1,8 @@
+Anvil Code
+Copyright (c) 2026 Rion Hwang
+
+anvil_code/qa_eval/ragas_prompts_ko.json contains Korean translations of the
+evaluation prompts and examples shipped with ragas 0.4.4
+(https://github.com/explodinggradients/ragas), which is licensed under the
+Apache License, Version 2.0. The translations are modified versions of those
+prompts. ragas itself is not bundled; it is installed separately when used.
