@@ -6,6 +6,10 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag to create, e.g. v0.1.0
+        required: true
 
 permissions:
   contents: write
@@ -50,7 +54,7 @@ jobs:
 
   publish:
     needs: [linux, windows]
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -60,3 +64,6 @@ jobs:
       - uses: softprops/action-gh-release@v2
         with:
           files: out/*
+          tag_name: ${{ github.event.inputs.tag || github.ref_name }}
+          name: Anvil Code ${{ github.event.inputs.tag || github.ref_name }}
+          target_commitish: ${{ github.sha }}
